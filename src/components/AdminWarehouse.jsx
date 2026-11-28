@@ -5,7 +5,7 @@ import WarehouseBrowser from './WarehouseBrowser.jsx'
 import CategoryPicker from './CategoryPicker.jsx'
 import ProductImageFields, { productImagePayload } from './ProductImageFields.jsx'
 
-const blank = { name: '', category: '', price: '', imageUrl: '', imageUrls: [], description: '', colors: [], sizes: [] }
+const blank = { name: '', category: '', price: '', imageUrl: '', imageUrls: [] }
 
 export default function AdminWarehouse() {
   const [reloadKey, setReloadKey] = useState(0)
@@ -43,14 +43,13 @@ export default function AdminWarehouse() {
       <CategoryPicker dark value={form.category} onChange={(category) => setForm({ ...form, category })} />
       <label className="text-sm">Price (USD)<input required type="number" min="0" max="1000000" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1 block w-full rounded border border-[#111111] bg-[#111111] p-2" /></label>
       <ProductImageFields key={imageFormVersion} dark form={form} setForm={setForm} uploads={imageUploads} setUploads={setImageUploads} onBusyChange={setIsReadingImages} onError={setMessage} />
-      <label className="text-sm md:col-span-2">Description<textarea maxLength={100000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1 block w-full rounded border border-[#111111] bg-[#111111] p-2" /></label>
       <div className="flex gap-2"><button disabled={busy || isReadingImages} className="rounded bg-[#cccccc] px-4 py-2 text-sm font-semibold text-[#111111] disabled:opacity-60">{editing ? 'Save changes' : 'Add to warehouse'}</button>{editing && <button type="button" onClick={() => { setEditing(null); setForm(blank); setImageFormVersion((version) => version + 1); setImageUploads({ primary: null, gallery: [] }); setIsReadingImages(false) }} className="px-3 text-sm underline">Cancel</button>}</div>
     </form>
     {message && <p role="status" className="mt-3 text-sm">{message}</p>}
     <WarehouseBrowser dark showInventoryCounts reloadKey={reloadKey} onCategoryChange={(category) => { if (!editing) setForm((current) => ({ ...current, category })) }} onRemove={remove} onEdit={async (product) => {
       const { product: p } = await apiRequest(`/api/warehouse/${product.id}`)
       setEditing(p.id); setImageFormVersion((version) => version + 1); setImageUploads({ primary: null, gallery: [] }); setIsReadingImages(false)
-      setForm({ ...p, sourceDetails: undefined, source: undefined, imageUrls: (p.imageUrls || []).filter((url) => url !== p.imageUrl), price: String(p.price) })
+      setForm({ name: p.name, category: p.category, imageUrl: p.imageUrl, imageUrls: (p.imageUrls || []).filter((url) => url !== p.imageUrl), price: String(p.price) })
       document.getElementById('warehouse')?.scrollIntoView({ behavior: 'smooth' })
     }} />
     </div>

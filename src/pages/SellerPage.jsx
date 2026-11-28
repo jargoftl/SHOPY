@@ -37,7 +37,7 @@ const SellerPage = () => {
   const [catalogSearch,setCatalogSearch]=useState('')
   const [catalogLimit,setCatalogLimit]=useState(24)
   const [newCategory, setNewCategory] = useState('')
-  const [productForm, setProductForm] = useState({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], description: '', isPublished: true })
+  const [productForm, setProductForm] = useState({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], isPublished: true })
   const [message, setMessage] = useState(location.state?.welcome || '')
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -124,7 +124,7 @@ const SellerPage = () => {
       setImageFormVersion((version) => version + 1)
       setImageUploads({ primary: null, gallery: [] })
       setIsReadingImages(false)
-      setProductForm({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], description: '', isPublished: true })
+      setProductForm({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], isPublished: true })
       form.reset()
     } catch (error) {
       setMessage(error.message)
@@ -139,14 +139,12 @@ const SellerPage = () => {
     setImageUploads({ primary: null, gallery: [] })
     setIsReadingImages(false)
     setProductForm({
-      ...product,
       imageUrls: (product.imageUrls || []).filter((url) => url !== product.imageUrl),
       name: product.name,
       category: product.category,
       price: String(product.price),
       compareAtPrice: product.compareAtPrice ? String(product.compareAtPrice) : '',
       imageUrl: product.imageUrl,
-      description: product.description || '',
       isPublished: product.isPublished,
     })
     requestAnimationFrame(()=>document.getElementById('catalog-editor')?.scrollIntoView({behavior:'smooth',block:'start'}))
@@ -183,7 +181,7 @@ const SellerPage = () => {
     setImageFormVersion((version) => version + 1)
     setImageUploads({ primary: null, gallery: [] })
     setIsReadingImages(false)
-    setProductForm({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], description: '', isPublished: true })
+    setProductForm({ name: '', category: '', price: '', compareAtPrice: '', imageUrl: '', imageUrls: [], isPublished: true })
   }
 
   const deleteProduct = async (productId) => {
@@ -281,9 +279,6 @@ const SellerPage = () => {
               <input name="compareAtPrice" type="number" value={productForm.compareAtPrice} onChange={(event) => setProductForm((current) => ({ ...current, compareAtPrice: event.target.value }))} min="0" max="1000000" step="0.01" className="mt-2 h-11 w-full border border-[#cccccc] px-3 text-sm outline-none focus:border-black" placeholder="Original price" />
             </label>
             <ProductImageFields key={imageFormVersion} form={productForm} setForm={setProductForm} uploads={imageUploads} setUploads={setImageUploads} onBusyChange={setIsReadingImages} onError={setMessage} />
-            <label className="block text-sm font-medium">Description
-              <textarea name="description" value={productForm.description} onChange={(event) => setProductForm((current) => ({ ...current, description: event.target.value }))} maxLength={100000} rows={3} className="mt-2 w-full border border-[#cccccc] px-3 py-2 text-sm outline-none focus:border-black" placeholder="A few details about this product" />
-            </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="isPublished" checked={productForm.isPublished} onChange={(event) => setProductForm((current) => ({ ...current, isPublished: event.target.checked }))} className="accent-black" /> Publish on the storefront
             </label>

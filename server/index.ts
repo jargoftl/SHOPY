@@ -1383,7 +1383,14 @@ app.put('/api/admin/warehouse/:id', requireAuth, requireRole('admin'), async (re
   const existing = await getRow<{ product_json: string }>('SELECT product_json FROM warehouse_products WHERE archived=0 AND id=?', Number(req.params.id))
   if (!existing) return res.status(404).json({ error: 'Warehouse product not found.' })
   const saved = JSON.parse(existing.product_json)
-  const prepared = prepareProductImages(req.body ?? {})
+  const prepared = prepareProductImages({
+    description: saved.description,
+    colors: saved.colors,
+    sizes: saved.sizes,
+    compareAtPrice: saved.compareAtPrice,
+    rating: saved.rating,
+    ...req.body,
+  })
   if ('error' in prepared) return res.status(400).json({ error: prepared.error })
   const result = await validateProduct(prepared.body, new Set(prepared.uploads.map((image) => image.id)))
   if ('error' in result) return res.status(400).json({ error: result.error })
